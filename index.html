@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文並べ替えクイズ（全40セット・各10題）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #e2e8f0;
+      --secondary-hover: #cbd5e1;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    h1 { font-size: 20px; margin: 0 0 6px 0; line-height: 1.3; }
+    h2 { font-size: 18px; margin: 12px 0 10px 0; line-height: 1.35; }
+    .sub-info { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .status-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; background: #f1f5f9; padding: 8px 12px; border-radius: 8px;
+      font-size: 13px; margin-bottom: 14px;
+    }
+    label { display: block; font-weight: 600; margin: 10px 0 6px 0; font-size: 14px; }
+    select, input[type="text"] {
+      width: 100%; padding: 10px 12px; font-size: 15px;
+      border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--text);
+    }
+    button {
+      width: 100%; padding: 11px 14px; font-size: 15px; font-weight: 600;
+      border: none; border-radius: 8px; cursor: pointer; transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: var(--text); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-word {
+      width: auto;
+      background: #f8fafc;
+      color: var(--text);
+      border: 1.5px solid #cbd5e1;
+      padding: 8px 12px;
+      font-size: 15px;
+      border-radius: 8px;
+    }
+    .btn-word:hover { background: #eff6ff; border-color: var(--primary); }
+    .word-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px 0;
+    }
+    .answer-box {
+      min-height: 52px;
+      padding: 12px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      background: #f8fafc;
+      margin: 10px 0 14px 0;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn-small { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .prompt-jp { font-size: 17px; font-weight: 600; margin: 8px 0 12px 0; color: var(--text); }
+    .alert-error { background: var(--error-bg); color: var(--error-text); padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 10px 0; }
+    .alert-success { background: var(--success-bg); color: var(--success-text); padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 10px 0; }
+    .alert-info { background: #e0f2fe; color: #075985; padding: 12px 14px; border-radius: 8px; font-size: 14px; margin: 10px 0; }
+    .explanation-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0 16px 0;
+    }
+    .explanation-row { margin-bottom: 8px; font-size: 14px; }
+    .explanation-row:last-child { margin-bottom: 0; }
+    .explanation-label { font-weight: 700; color: var(--muted); display: block; font-size: 12px; margin-bottom: 2px; }
+    .set-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #dbeafe; color: #1e40af; font-weight: 600; }
+    .level-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f1f5f9; color: #334155; font-weight: 600; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>英文並べ替えクイズ（全40セット・各10題）</h1>
+    <div class="sub-info">並べ替え問題データ内蔵版（利用期限：2027年2月25日／深夜0時〜朝6時は利用停止）</div>
+    <div id="app"></div>
+  </div>
+
+  <script src="order_data.js"></script>
+  <script>
+    // ==== 設定（英単語アプリと同じGASのWebアプリURL・保存先を使用） ====
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyQ_-8dmhM0VJ0EwoZF-Ylz2kHj_x9qkhiuZNSKD_ZkxhllWOtUkRsvEdZh81R9CZB7/exec";
+    const SET_SIZE = 10;
+    const TOTAL_SETS = 40;
+    const STORAGE_KEY_ROOT = "words_order_40sets_v1";
+
+    function getJSTNow() {
+      const now = new Date();
+      const jstStr = now.toLocaleString("en-US", { timeZone: "Asia/Tokyo" });
+      return new Date(jstStr);
+    }
+
+    function checkAccessAllowed() {
+      const jst = getJSTNow();
+      const hour = jst.getHours();
+      if (hour >= 0 && hour < 6) {
+        return { ok: false, message: "本アプリは深夜0時～朝6時まで利用できません。" };
+      }
+      const exp = new Date(2027, 1, 26, 0, 0, 0);
+      if (jst >= exp) {
+        return { ok: false, message: "本アプリの利用期限は2027年2月25日までです。" };
+      }
+      return { ok: true };
+    }
+
+    function getSetItems(setIndex) {
+      const start = setIndex * SET_SIZE;
+      return ORDER_DATA.slice(start, start + SET_SIZE);
+    }
+
+    function createEmptySetProgress(setIndex) {
+      return {
+        setIndex: setIndex,
+        selectedCount: 10,
+        sessionNos: [],
+        sessionIndex: 0,
+        completedNos: [],
+        phase: "select_count",
+        totalElapsed: 0,
+        history: [],
+        completedCount: 0
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ROOT);
+        if (!raw) return { currentSetIndex: 0, userName: "", sets: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          currentSetIndex: typeof parsed.currentSetIndex === "number" ? parsed.currentSetIndex : 0,
+          userName: parsed.userName || "",
+          sets: parsed.sets || {}
+        };
+      } catch (e) {
+        return { currentSetIndex: 0, userName: "", sets: {} };
+      }
+    }
+
+    let store = loadStore();
+    if (!store.sets[store.currentSetIndex]) {
+      store.sets[store.currentSetIndex] = createEmptySetProgress(store.currentSetIndex);
+    }
+
+    let currentQuestion = null;
+    let selectedTokens = [];
+    let remainingTokens = [];
+    let qStartTime = Date.now();
+    let segmentStartTime = Date.now();
+    let reviewInfo = null; // { isCorrect, userSentence, correctSentence, japanese, explanation, word }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY_ROOT, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function getCurrentSet() {
+      const idx = store.currentSetIndex;
+      if (!store.sets[idx]) store.sets[idx] = createEmptySetProgress(idx);
+      return store.sets[idx];
+    }
+
+    function getItemByNo(no) {
+      return ORDER_DATA.find(item => item.no === no) || null;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function tokenizeSentence(sentence) {
+      return String(sentence || "").trim().split(/\s+/).filter(Boolean);
+    }
+
+    function setupQuestionFromItem(item) {
+      const tokens = tokenizeSentence(item.english);
+      let shuffled = shuffleArray(tokens);
+      if (tokens.length > 1 && shuffled.join(" ") === tokens.join(" ")) {
+        shuffled = tokens.slice().reverse();
+      }
+      currentQuestion = {
+        item: item,
+        tokens: tokens
+      };
+      selectedTokens = [];
+      remainingTokens = shuffled.map((word, idx) => ({ id: `${item.no}_${idx}_${word}`, word: word }));
+      qStartTime = Date.now();
+    }
+
+    function startSessionWithCount(count) {
+      const s = getCurrentSet();
+      const clamped = Math.max(1, Math.min(SET_SIZE, parseInt(count, 10) || 10));
+      const setItems = getSetItems(s.setIndex);
+      const picked = shuffleArray(setItems).slice(0, clamped);
+      s.selectedCount = clamped;
+      s.sessionNos = picked.map(x => x.no);
+      s.sessionIndex = 0;
+      s.phase = "quiz";
+      reviewInfo = null;
+      segmentStartTime = Date.now();
+      setupQuestionFromItem(picked[0]);
+      saveStore();
+    }
+
+    function syncElapsedIntoSet() {
+      const s = getCurrentSet();
+      const now = Date.now();
+      const deltaSec = Math.max(0, Math.floor((now - segmentStartTime) / 1000));
+      s.totalElapsed = (s.totalElapsed || 0) + deltaSec;
+      segmentStartTime = now;
+    }
+
+    function formatMinutesSeconds(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      return `${Math.floor(sec / 60)}分${sec % 60}秒`;
+    }
+
+    function escapeCsvField(val) {
+      const str = String(val ?? "");
+      return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    }
+
+    function prepareCsv() {
+      syncElapsedIntoSet();
+      const s = getCurrentSet();
+      const jst = getJSTNow();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${jst.getFullYear()}${pad(jst.getMonth() + 1)}${pad(jst.getDate())}_${pad(jst.getHours())}${pad(jst.getMinutes())}${pad(jst.getSeconds())}`;
+      const filename = `${store.userName}_並べ替え_第${s.setIndex + 1}セット_${timestamp}.csv`;
+      const totalTimeStr = formatMinutesSeconds(s.totalElapsed);
+      const header = ["単語", "出題形式", "結果", "経過秒", "総学習時間"];
+      const rows = (s.history || []).map(h => [
+        escapeCsvField(h["単語"]), escapeCsvField(h["出題形式"]), escapeCsvField(h["結果"]),
+        escapeCsvField(h["経過秒"]), escapeCsvField(totalTimeStr)
+      ].join(","));
+      const csvText = "\uFEFF" + [header.join(","), ...rows].join("\n");
+      const utf8Bytes = new TextEncoder().encode(csvText);
+      let binary = "";
+      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+      return { filename, csvText, csvBase64: btoa(binary) };
+    }
+
+    function downloadCsvFallback(filename, csvText) {
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function uploadViaGas(filename, csvBase64) {
+      if (!GAS_WEBAPP_URL) throw new Error("GAS_WEBAPP_URL が未設定です。");
+      const resp = await fetch(GAS_WEBAPP_URL, {
+        method: "POST",
+        body: JSON.stringify({ filename: filename, csvBase64: csvBase64 })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const result = await resp.json();
+      if (result.status !== "ok") throw new Error(result.message || "GAS側で不明なエラーが発生しました");
+      return result.fileId;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const appEl = document.getElementById("app");
+      const access = checkAccessAllowed();
+      if (!access.ok) {
+        appEl.innerHTML = `<div class="alert-error">${escapeHtml(access.message)}</div>`;
+        return;
+      }
+
+      const s = getCurrentSet();
+      const setStartNo = s.setIndex * SET_SIZE + 1;
+      const setEndNo = setStartNo + SET_SIZE - 1;
+      const sessionTotal = s.sessionNos && s.sessionNos.length > 0 ? s.sessionNos.length : (s.selectedCount || SET_SIZE);
+      const currentQNum = Math.min(sessionTotal, (s.sessionIndex || 0) + 1);
+
+      let setOptionsHtml = "";
+      for (let i = 0; i < TOTAL_SETS; i++) {
+        const stObj = store.sets[i];
+        const doneMark = (stObj && stObj.completedCount > 0) ? `【完了済 ${stObj.completedCount}回】` : "";
+        setOptionsHtml += `<option value="${i}" ${i === store.currentSetIndex ? "selected" : ""}>第${i + 1}セット（No.${i * SET_SIZE + 1}〜${(i + 1) * SET_SIZE}） ${doneMark}</option>`;
+      }
+
+      let countOptionsHtml = "";
+      for (let n = 1; n <= SET_SIZE; n++) {
+        countOptionsHtml += `<option value="${n}" ${n === (s.selectedCount || 10) ? "selected" : ""}>${n}題</option>`;
+      }
+
+      const progressText = (s.phase === "quiz" || s.phase === "review")
+        ? `進捗: ${currentQNum} / ${sessionTotal} 問`
+        : `セット: 第${s.setIndex + 1} / ${TOTAL_SETS}`;
+
+      let html = `
+        <div class="status-bar">
+          <div>
+            <span class="set-badge">第${s.setIndex + 1} / ${TOTAL_SETS}セット</span>
+            <span style="margin-left:6px;"><strong>${escapeHtml(progressText)}</strong></span>
+          </div>
+          <button class="btn-secondary btn-small" id="btnResetSet">このセットを初期化</button>
+        </div>
+        <label for="setSelect">セットを選択（10題×全40セット）</label>
+        <select id="setSelect">${setOptionsHtml}</select>
+      `;
+
+      if (reviewInfo) {
+        const badgeCls = reviewInfo.isCorrect ? "alert-success" : "alert-error";
+        const resultTitle = reviewInfo.isCorrect ? "✅ 正解！" : "❌ 不正解…";
+        const isLastQuestion = (s.sessionIndex + 1) >= s.sessionNos.length;
+        const nextBtnLabel = isLastQuestion ? "結果画面へ進む" : "次の問題へ →";
+
+        html += `
+          <h2>解答・解説</h2>
+          <div class="${badgeCls}">${resultTitle}</div>
+          <div class="explanation-box">
+            <div class="explanation-row">
+              <span class="explanation-label">日本語訳</span>
+              <div>${escapeHtml(reviewInfo.japanese)}</div>
+            </div>
+            <div class="explanation-row">
+              <span class="explanation-label">あなたの解答</span>
+              <div>${escapeHtml(reviewInfo.userSentence || "（未選択）")}</div>
+            </div>
+            <div class="explanation-row">
+              <span class="explanation-label">正解の英文</span>
+              <div><strong>${escapeHtml(reviewInfo.correctSentence)}</strong></div>
+            </div>
+            <div class="explanation-row">
+              <span class="explanation-label">解説</span>
+              <div>${escapeHtml(reviewInfo.explanation)}</div>
+            </div>
+          </div>
+          <button class="btn-primary" id="btnNextQuestion">${nextBtnLabel}</button>
+        `;
+        appEl.innerHTML = html;
+        bindHeaderEvents();
+        bindReviewEvents();
+        return;
+      }
+
+      if (s.phase === "select_count") {
+        html += `
+          <h2>出題数を選んでください（第${s.setIndex + 1}セット：No.${setStartNo}〜${setEndNo}）</h2>
+          <label for="countSelect">この10題セットから出題する問題数（1〜10題）</label>
+          <select id="countSelect">${countOptionsHtml}</select>
+          <div style="margin-top: 14px;">
+            <button class="btn-primary" id="btnStartQuiz">並べ替えを開始</button>
+          </div>
+        `;
+      } else if (s.phase === "quiz" && currentQuestion) {
+        const item = currentQuestion.item;
+        const repeatBadge = item.repeated ? `<span class="level-badge">復習枠（元No.${item.sourceNo}）</span>` : "";
+        html += `
+          <div class="sub-info">第${s.setIndex + 1}セット・問題No.${item.no}<span class="level-badge">Lv.${item.level}</span>${repeatBadge}</div>
+          <div class="prompt-jp">${escapeHtml(item.japanese)}</div>
+          <div class="sub-info" style="margin-bottom:4px;">選択した語句（タップで戻せます）：</div>
+          <div class="answer-box" id="selectedArea">
+            ${selectedTokens.length === 0
+              ? `<span style="color:var(--muted); font-weight:400; font-size:14px;">下の単語ボタンをタップして英文を作ってください</span>`
+              : selectedTokens.map((tok, idx) => `<button type="button" class="btn-word" data-sel-idx="${idx}">${escapeHtml(tok.word)}</button>`).join("")
+            }
+          </div>
+          <div class="sub-info" style="margin-bottom:4px;">語群：</div>
+          <div class="word-pool" id="poolArea">
+            ${remainingTokens.map((tok, idx) => `<button type="button" class="btn-word" data-rem-idx="${idx}">${escapeHtml(tok.word)}</button>`).join("")}
+          </div>
+          <div class="btn-row-3">
+            <button type="button" class="btn-secondary" id="btnRetryWords">やり直し</button>
+            <button type="button" class="btn-secondary" id="btnUndoWord">1つ戻す</button>
+            <button type="button" class="btn-primary" id="btnGrade">採点・解説</button>
+          </div>
+          <div style="margin-top: 12px;">
+            <button type="button" class="btn-secondary" id="btnChangeCount">問題数を選び直す</button>
+          </div>
+        `;
+      } else if (s.phase === "done") {
+        syncElapsedIntoSet();
+        saveStore();
+        html += `
+          <div class="alert-success">第${s.setIndex + 1}セット（${sessionTotal}題）完了！お疲れさまでした🎉</div>
+          <div class="alert-info">
+            <div>今回の累積学習時間：<strong>${formatMinutesSeconds(s.totalElapsed)}</strong></div>
+            <div>解答数：<strong>${s.history.length}回</strong></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-secondary" id="btnRetrySet">もう一回（このセット）</button>
+            <button class="btn-primary" id="btnFinishAndSave">終了・記録保存へ</button>
+          </div>
+        `;
+      } else if (s.phase === "finished") {
+        html += `
+          <h2>学習履歴の保存</h2>
+          <label for="userNameInput">氏名を入力してください</label>
+          <input type="text" id="userNameInput" value="${escapeHtml(store.userName)}" placeholder="例：山田太郎" />
+          <div id="saveActionArea" style="margin-top: 14px;"></div>
+          <div style="margin-top: 10px;"><button class="btn-secondary" id="btnBackToDone">完了画面に戻る</button></div>
+        `;
+      }
+
+      appEl.innerHTML = html;
+      bindHeaderEvents();
+      bindPhaseEvents();
+    }
+
+    function bindHeaderEvents() {
+      const setSelect = document.getElementById("setSelect");
+      if (setSelect) {
+        setSelect.addEventListener("change", (e) => {
+          syncElapsedIntoSet();
+          const nextIdx = parseInt(e.target.value, 10);
+          store.currentSetIndex = nextIdx;
+          if (!store.sets[nextIdx]) store.sets[nextIdx] = createEmptySetProgress(nextIdx);
+          if (!store.sets[nextIdx].phase) store.sets[nextIdx].phase = "select_count";
+          currentQuestion = null;
+          reviewInfo = null;
+          segmentStartTime = Date.now();
+          saveStore();
+          render();
+        });
+      }
+      const btnResetSet = document.getElementById("btnResetSet");
+      if (btnResetSet) {
+        btnResetSet.addEventListener("click", () => {
+          const idx = store.currentSetIndex;
+          const prevCount = getCurrentSet().selectedCount || 10;
+          const fresh = createEmptySetProgress(idx);
+          fresh.selectedCount = prevCount;
+          store.sets[idx] = fresh;
+          currentQuestion = null;
+          reviewInfo = null;
+          segmentStartTime = Date.now();
+          saveStore();
+          render();
+        });
+      }
+    }
+
+    function bindReviewEvents() {
+      const btnNext = document.getElementById("btnNextQuestion");
+      if (btnNext) {
+        btnNext.addEventListener("click", () => {
+          const s = getCurrentSet();
+          reviewInfo = null;
+          s.sessionIndex = (s.sessionIndex || 0) + 1;
+          segmentStartTime = Date.now();
+          if (s.sessionIndex >= s.sessionNos.length) {
+            s.phase = "done";
+            s.completedCount = (s.completedCount || 0) + 1;
+            currentQuestion = null;
+            saveStore();
+            render();
+            return;
+          }
+          const nextItem = getItemByNo(s.sessionNos[s.sessionIndex]);
+          if (!nextItem) {
+            s.phase = "done";
+            currentQuestion = null;
+            saveStore();
+            render();
+            return;
+          }
+          s.phase = "quiz";
+          setupQuestionFromItem(nextItem);
+          saveStore();
+          render();
+        });
+      }
+    }
+
+    function bindPhaseEvents() {
+      const s = getCurrentSet();
+
+      const btnStartQuiz = document.getElementById("btnStartQuiz");
+      if (btnStartQuiz) {
+        btnStartQuiz.addEventListener("click", () => {
+          const countSelect = document.getElementById("countSelect");
+          const chosen = countSelect ? parseInt(countSelect.value, 10) : 10;
+          startSessionWithCount(chosen);
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-rem-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-rem-idx"), 10);
+          const tok = remainingTokens[idx];
+          if (!tok) return;
+          remainingTokens.splice(idx, 1);
+          selectedTokens.push(tok);
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-sel-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-sel-idx"), 10);
+          const tok = selectedTokens[idx];
+          if (!tok) return;
+          selectedTokens.splice(idx, 1);
+          remainingTokens.push(tok);
+          render();
+        });
+      });
+
+      const btnRetryWords = document.getElementById("btnRetryWords");
+      if (btnRetryWords && currentQuestion) {
+        btnRetryWords.addEventListener("click", () => {
+          setupQuestionFromItem(currentQuestion.item);
+          render();
+        });
+      }
+
+      const btnUndoWord = document.getElementById("btnUndoWord");
+      if (btnUndoWord) {
+        btnUndoWord.addEventListener("click", () => {
+          if (selectedTokens.length > 0) {
+            const last = selectedTokens.pop();
+            remainingTokens.push(last);
+            render();
+          }
+        });
+      }
+
+      const btnGrade = document.getElementById("btnGrade");
+      if (btnGrade && currentQuestion) {
+        btnGrade.addEventListener("click", () => {
+          const item = currentQuestion.item;
+          const userWords = selectedTokens.map(t => t.word);
+          const targetWords = currentQuestion.tokens;
+          const isCorrect = (userWords.length === targetWords.length) &&
+            userWords.every((w, i) => w === targetWords[i]);
+          const elapsedSec = Math.max(0, Math.round((Date.now() - qStartTime) / 1000));
+
+          if (isCorrect && !s.completedNos.includes(item.no)) {
+            s.completedNos.push(item.no);
+          }
+
+          s.history.push({
+            "単語": `No.${item.no}`,
+            "出題形式": "並べ替え",
+            "結果": isCorrect ? "正解" : "不正解",
+            "経過秒": elapsedSec
+          });
+
+          syncElapsedIntoSet();
+          s.phase = "review";
+          reviewInfo = {
+            isCorrect: isCorrect,
+            userSentence: userWords.join(" "),
+            correctSentence: targetWords.join(" "),
+            japanese: item.japanese,
+            explanation: item.explanation
+          };
+          saveStore();
+          render();
+        });
+      }
+
+      const btnChangeCount = document.getElementById("btnChangeCount");
+      if (btnChangeCount) {
+        btnChangeCount.addEventListener("click", () => {
+          syncElapsedIntoSet();
+          s.phase = "select_count";
+          currentQuestion = null;
+          reviewInfo = null;
+          saveStore();
+          render();
+        });
+      }
+
+      const btnRetrySet = document.getElementById("btnRetrySet");
+      if (btnRetrySet) {
+        btnRetrySet.addEventListener("click", () => {
+          const idx = store.currentSetIndex;
+          const prevCount = s.selectedCount || 10;
+          const prevCompletedCount = s.completedCount || 0;
+          const fresh = createEmptySetProgress(idx);
+          fresh.selectedCount = prevCount;
+          fresh.completedCount = prevCompletedCount;
+          store.sets[idx] = fresh;
+          currentQuestion = null;
+          reviewInfo = null;
+          segmentStartTime = Date.now();
+          saveStore();
+          render();
+        });
+      }
+
+      const btnFinishAndSave = document.getElementById("btnFinishAndSave");
+      if (btnFinishAndSave) {
+        btnFinishAndSave.addEventListener("click", () => {
+          syncElapsedIntoSet();
+          s.phase = "finished";
+          saveStore();
+          render();
+        });
+      }
+
+      const userNameInput = document.getElementById("userNameInput");
+      const saveActionArea = document.getElementById("saveActionArea");
+      if (userNameInput && saveActionArea) {
+        const updateSaveButtons = () => {
+          store.userName = userNameInput.value.trim();
+          saveStore();
+          if (!store.userName) {
+            saveActionArea.innerHTML = `<div class="sub-info">氏名を入力すると保存ボタンが表示されます。</div>`;
+            return;
+          }
+          saveActionArea.innerHTML = `<button class="btn-primary" id="btnUploadGas">☁️ 学習記録を送信（Googleドライブへ保存）</button><div id="saveMessageArea" style="margin-top: 10px;"></div>`;
+          document.getElementById("btnUploadGas").addEventListener("click", async () => {
+            const msgArea = document.getElementById("saveMessageArea");
+            const { filename, csvText, csvBase64 } = prepareCsv();
+            msgArea.innerHTML = `<div class="alert-info">Googleドライブへ保存中...</div>`;
+            try {
+              await uploadViaGas(filename, csvBase64);
+              msgArea.innerHTML = `<div class="alert-success">Googleドライブに保存しました！（${escapeHtml(filename)}）</div>`;
+            } catch (err) {
+              msgArea.innerHTML = `<div class="alert-error">ドライブへの保存に失敗しました。下のボタンからCSVをダウンロードしてください。<br>詳細: ${escapeHtml(err.message)}</div><button class="btn-secondary" id="btnDownloadFallback" style="margin-top: 8px;">📥 予備：端末にCSVをダウンロード</button>`;
+              const dlBtn = document.getElementById("btnDownloadFallback");
+              if (dlBtn) dlBtn.addEventListener("click", () => downloadCsvFallback(filename, csvText));
+            }
+          });
+        };
+        userNameInput.addEventListener("input", updateSaveButtons);
+        updateSaveButtons();
+      }
+
+      const btnBackToDone = document.getElementById("btnBackToDone");
+      if (btnBackToDone) {
+        btnBackToDone.addEventListener("click", () => {
+          s.phase = "done";
+          saveStore();
+          render();
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
